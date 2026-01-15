@@ -4,11 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import static dev.gabriel.biblioteca_castelo.utils.GFG.isValidISBN;
-
 
 @Entity
 @Table(name = "livros")
@@ -19,9 +15,9 @@ public class Livro {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     private String nome;
+    @Column(unique = true)
     private String isbn;
     private String autor;
-    private LivroStatus status;
 
     public Livro() {
 
@@ -32,7 +28,6 @@ public class Livro {
         this.nome = nome;
         this.isbn = isbn;
         this.autor = autor;
-        this.status = null;
     }
 
     public boolean verify(){

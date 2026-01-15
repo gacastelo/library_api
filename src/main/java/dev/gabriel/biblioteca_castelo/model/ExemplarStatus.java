@@ -1,0 +1,14 @@
+package dev.gabriel.biblioteca_castelo.model;
+
+public enum ExemplarStatus {
+    EMPRESTADO,
+    DISPONIVEL,
+    RESERVADO,
+    ERRO;
+
+    public enum ErroTipo {
+        NOME_INVALIDO,
+        ISBN_INVALIDO,
+        AUTOR_INVALIDO
+    }
+}
