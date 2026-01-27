@@ -1,4 +1,4 @@
-package dev.gabriel.biblioteca_castelo.model;
+package dev.gabriel.biblioteca_castelo.model.enums;
 
 public enum LivroStatus {
     SUCESSO,

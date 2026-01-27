@@ -1,8 +1,14 @@
 package dev.gabriel.biblioteca_castelo.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import dev.gabriel.biblioteca_castelo.model.dto.LivroCreateDTO;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.jspecify.annotations.NonNull;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static dev.gabriel.biblioteca_castelo.utils.GFG.isValidISBN;
 
@@ -14,23 +20,37 @@ public class Livro {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
-    private String nome;
+    private String titulo;
     @Column(unique = true)
     private String isbn;
     private String autor;
+
+    @JsonIgnore
+    @OneToMany(mappedBy = "livro", fetch = FetchType.LAZY)
+    private List<Exemplar> exemplares = new ArrayList<>();
 
     public Livro() {
 
     }
 
-    public Livro(Long id, String nome, String isbn, String autor) {
-        this.id = id;
-        this.nome = nome;
+    public Livro(String titulo, String isbn, String autor) {
+        this.titulo = titulo;
         this.isbn = isbn;
         this.autor = autor;
     }
 
+    public Livro(@NonNull LivroCreateDTO dto){
+        this.titulo = dto.getTitulo();
+        this.isbn = dto.getIsbn();
+        this.autor = dto.getAutor();
+    }
+
     public boolean verify(){
-        return (this.nome != null && this.isbn != null && this.autor != null && isValidISBN(this.isbn));
+        return (this.titulo != null && this.isbn != null && this.autor != null && isValidISBN(this.isbn));
+    }
+
+    public void addExemplar(Exemplar exemplar) {
+        exemplares.add(exemplar);
+        exemplar.setLivro(this);
     }
 }

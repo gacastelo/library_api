@@ -1,4 +1,4 @@
-package dev.gabriel.biblioteca_castelo.model;
+package dev.gabriel.biblioteca_castelo.model.enums;
 
 public enum ExemplarStatus {
     EMPRESTADO,
@@ -9,6 +9,7 @@ public enum ExemplarStatus {
     public enum ErroTipo {
         NOME_INVALIDO,
         ISBN_INVALIDO,
-        AUTOR_INVALIDO
+        AUTOR_INVALIDO,
+        PERDIDO_DANIFICADO
     }
 }

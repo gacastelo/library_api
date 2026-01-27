@@ -1,5 +1,6 @@
 package dev.gabriel.biblioteca_castelo.model;
 
+import dev.gabriel.biblioteca_castelo.model.enums.ExemplarStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -26,6 +27,7 @@ public class Exemplar {
 
     public Exemplar(Livro livro){
         this.livro = livro;
+        livro.addExemplar(this);
     }
 
 }
