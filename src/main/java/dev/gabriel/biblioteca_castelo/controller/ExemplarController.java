@@ -1,9 +1,14 @@
 package dev.gabriel.biblioteca_castelo.controller;
 
-import dev.gabriel.biblioteca_castelo.model.Exemplar;
-import dev.gabriel.biblioteca_castelo.model.dto.ExemplarCreateDTO;
-import dev.gabriel.biblioteca_castelo.model.dto.ExemplarPatchDTO;
+import dev.gabriel.biblioteca_castelo.model.exemplar.Exemplar;
+import dev.gabriel.biblioteca_castelo.model.exemplar.dto.ExemplarCreateDTO;
+import dev.gabriel.biblioteca_castelo.model.exemplar.dto.ExemplarPatchDTO;
+import dev.gabriel.biblioteca_castelo.model.emprestimo.ExemplarStatus;
+import dev.gabriel.biblioteca_castelo.model.exemplar.dto.ExemplarResponseDTO;
 import dev.gabriel.biblioteca_castelo.service.ExemplarService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,22 +24,34 @@ public class ExemplarController {
     }
 
     @PostMapping
-    public ResponseEntity<List<Exemplar>> create(@RequestBody ExemplarCreateDTO dto) {
+    public ResponseEntity<List<ExemplarResponseDTO>> create(@RequestBody ExemplarCreateDTO dto) {
         return exemplarService.create(dto);
     }
 
     @GetMapping
-    public ResponseEntity<List<Exemplar>> getAll() {
-        return exemplarService.getAll();
+    public ResponseEntity<Page<ExemplarResponseDTO>> get(
+            @RequestParam(required = false) ExemplarStatus status,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer pageSize)
+    {
+        if (page == null || page < 0) {
+            page = 0;
+        }
+        if (pageSize == null){
+            pageSize = 10;
+        }
+        Pageable pageable = PageRequest.of(page, pageSize);
+        return exemplarService.get(pageable,status);
     }
 
-    @GetMapping("/{livro_id}")
-    public int count(@PathVariable Long livro_id) {
-        return exemplarService.countExemplar(livro_id);
-    }
+    @GetMapping("/{id}")
+    public ResponseEntity<ExemplarResponseDTO> getById(@PathVariable Long id){return exemplarService.getById(id);}
+
+    @DeleteMapping("/{id}")
+    public void delete(@PathVariable Long id){exemplarService.deleteById(id);}
 
     @PatchMapping("/{id}")
-    public ResponseEntity<Exemplar> patch(@PathVariable Long id, @RequestBody ExemplarPatchDTO dto) {
+    public ResponseEntity<ExemplarResponseDTO> patch(@PathVariable Long id, @RequestBody ExemplarPatchDTO dto) {
         return exemplarService.patch(id, dto);
     }
 

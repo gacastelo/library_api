@@ -1,4 +1,4 @@
-package dev.gabriel.biblioteca_castelo.model.dto;
+package dev.gabriel.biblioteca_castelo.model.exemplar.dto;
 
 import lombok.Getter;
 

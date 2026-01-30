@@ -1,8 +1,8 @@
-package dev.gabriel.biblioteca_castelo.model.dto;
+package dev.gabriel.biblioteca_castelo.model.livro.dto;
 
 import lombok.Getter;
 
-import static dev.gabriel.biblioteca_castelo.utils.GFG.isValidISBN;
+import static dev.gabriel.biblioteca_castelo.utils.IsbnValidator.isValidISBN;
 
 @Getter
 public class LivroPatchDTO {

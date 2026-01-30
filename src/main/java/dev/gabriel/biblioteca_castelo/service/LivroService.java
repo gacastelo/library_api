@@ -1,19 +1,19 @@
 package dev.gabriel.biblioteca_castelo.service;
 
 
-import dev.gabriel.biblioteca_castelo.model.Livro;
-import dev.gabriel.biblioteca_castelo.model.dto.LivroCreateDTO;
-import dev.gabriel.biblioteca_castelo.model.dto.LivroPatchDTO;
+import dev.gabriel.biblioteca_castelo.model.livro.Livro;
+import dev.gabriel.biblioteca_castelo.model.livro.dto.LivroCreateDTO;
+import dev.gabriel.biblioteca_castelo.model.livro.dto.LivroPatchDTO;
+import dev.gabriel.biblioteca_castelo.model.livro.dto.LivroResponseDTO;
 import dev.gabriel.biblioteca_castelo.repository.LivroRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.jspecify.annotations.NonNull;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
-import java.util.List;
-import java.util.Optional;
 
 @Service
 public class LivroService {
@@ -23,24 +23,35 @@ public class LivroService {
         this.livroRepository = livroRepository;
     }
 
-    public ResponseEntity<List<Livro>> getAll() {
-        return ResponseEntity.ok().body(livroRepository.findAll());
-    }
-
+    //POST
     @Transactional
-    public ResponseEntity<Livro> save(@NonNull LivroCreateDTO dto) {
+    public ResponseEntity<LivroResponseDTO> save(@NonNull LivroCreateDTO dto) {
         if (dto.isValid()) {
             Livro livro = new Livro(dto);
             Livro salvo = livroRepository.save(livro);
-            return ResponseEntity.status(HttpStatus.CREATED).body(salvo);
+            return ResponseEntity.status(HttpStatus.CREATED).body(new LivroResponseDTO(salvo));
         } else {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(null);
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         }
     }
 
+    //GET
+    public ResponseEntity<LivroResponseDTO> getById(Long id) {
+        Livro livro = livroRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Livro Não Encontrado"));
+        return ResponseEntity.ok(new LivroResponseDTO(livro));
+    }
+
+    public ResponseEntity<Page<LivroResponseDTO>> get(Pageable pageable, String titulo, String isbn, String autor) {
+        if(titulo == null && isbn == null && autor == null){
+            return ResponseEntity.ok(livroRepository.findAll(pageable).map(LivroResponseDTO::new));
+        }
+        else return ResponseEntity.ok(livroRepository.findByFiltros(titulo, isbn, autor, pageable).map(LivroResponseDTO::new));
+    }
+
+    //DELETE
     @Transactional
     public void delete(Long id) {
-        Livro livro = livroRepository.findById(id).orElseThrow(EntityNotFoundException::new);
+        Livro livro = livroRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Livro não encontrado"));
 
         if (!livro.getExemplares().isEmpty()) {
             throw new IllegalStateException("Não é possível deletar um livro que possui exemplares");
@@ -48,17 +59,10 @@ public class LivroService {
         livroRepository.delete(livro);
     }
 
-    public Optional<Livro> getById(Long id) {
-        return livroRepository.findById(id);
-    }
-
-    public List<Livro> getByInformation(String titulo, String isbn, String autor) {
-        return livroRepository.search(titulo, isbn, autor);
-    }
-
+    //PATCH
     @Transactional
-    public ResponseEntity<Livro> patch(Long id, LivroPatchDTO dto) {
-        Livro livro = livroRepository.findById(id).orElseThrow(EntityNotFoundException::new);
+    public ResponseEntity<LivroResponseDTO> patch(Long id, LivroPatchDTO dto) {
+        Livro livro = livroRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Livro não encontrado"));
 
         if (dto.getTitulo() != null) {
             livro.setTitulo(dto.getTitulo());
@@ -73,6 +77,6 @@ public class LivroService {
                 return ResponseEntity.badRequest().build();
             }
         }
-        return ResponseEntity.ok(livroRepository.save(livro));
-}
+        return ResponseEntity.ok(new LivroResponseDTO(livro));
+    }
 }

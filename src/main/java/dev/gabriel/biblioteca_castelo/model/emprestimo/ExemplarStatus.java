@@ -1,9 +1,9 @@
-package dev.gabriel.biblioteca_castelo.model.enums;
+package dev.gabriel.biblioteca_castelo.model.emprestimo;
 
 public enum ExemplarStatus {
-    EMPRESTADO,
-    DISPONIVEL,
-    RESERVADO,
+    emprestado,
+    disponivel,
+    reservado,
     ERRO;
 
     public enum ErroTipo {

@@ -1,16 +1,20 @@
-package dev.gabriel.biblioteca_castelo.model;
+package dev.gabriel.biblioteca_castelo.model.livro;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
-import dev.gabriel.biblioteca_castelo.model.dto.LivroCreateDTO;
+import dev.gabriel.biblioteca_castelo.model.exemplar.Exemplar;
+import dev.gabriel.biblioteca_castelo.model.livro.dto.LivroCreateDTO;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 import org.jspecify.annotations.NonNull;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import static dev.gabriel.biblioteca_castelo.utils.GFG.isValidISBN;
+import static dev.gabriel.biblioteca_castelo.utils.IsbnValidator.isValidISBN;
 
 @Entity
 @Table(name = "livros")
@@ -28,6 +32,9 @@ public class Livro {
     @JsonIgnore
     @OneToMany(mappedBy = "livro", fetch = FetchType.LAZY)
     private List<Exemplar> exemplares = new ArrayList<>();
+
+    @UpdateTimestamp
+    private LocalDateTime dataAtualizacao;
 
     public Livro() {
 
@@ -53,4 +60,5 @@ public class Livro {
         exemplares.add(exemplar);
         exemplar.setLivro(this);
     }
+
 }

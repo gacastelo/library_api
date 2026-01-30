@@ -1,6 +1,6 @@
 package dev.gabriel.biblioteca_castelo.utils;
 
-public class GFG
+public class IsbnValidator
 {
     public static boolean isValidISBN(String isbn)
     {

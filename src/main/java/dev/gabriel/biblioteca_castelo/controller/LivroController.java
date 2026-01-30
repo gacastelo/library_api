@@ -1,15 +1,16 @@
 package dev.gabriel.biblioteca_castelo.controller;
 
 
-import dev.gabriel.biblioteca_castelo.model.Livro;
-import dev.gabriel.biblioteca_castelo.model.dto.LivroCreateDTO;
-import dev.gabriel.biblioteca_castelo.model.dto.LivroPatchDTO;
+import dev.gabriel.biblioteca_castelo.model.livro.Livro;
+import dev.gabriel.biblioteca_castelo.model.livro.dto.LivroCreateDTO;
+import dev.gabriel.biblioteca_castelo.model.livro.dto.LivroPatchDTO;
+import dev.gabriel.biblioteca_castelo.model.livro.dto.LivroResponseDTO;
 import dev.gabriel.biblioteca_castelo.service.LivroService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/livros")
@@ -17,33 +18,46 @@ public class LivroController {
 
     private final LivroService livroService;
 
-    public LivroController(LivroService livroService){
+    public LivroController(LivroService livroService) {
         this.livroService = livroService;
     }
 
-    @GetMapping()
-    public ResponseEntity<List<Livro>> getAll(){
-        return livroService.getAll();
+    @PostMapping
+    public ResponseEntity<LivroResponseDTO> create(@RequestBody LivroCreateDTO dto) {
+        return livroService.save(dto);
     }
 
-    @PostMapping
-    public ResponseEntity<Livro> create(@RequestBody LivroCreateDTO dto){return livroService.save(dto);}
-
-    @GetMapping("/{id}")
-    public Optional<Livro> getById(@PathVariable Long id){return livroService.getById(id);}
-
-    @GetMapping("/search")
-    public List<Livro> getByInformation(
+    @GetMapping
+    public ResponseEntity<Page<LivroResponseDTO>> get(
             @RequestParam(required = false) String titulo,
             @RequestParam(required = false) String isbn,
-            @RequestParam(required = false) String autor)
-    {return livroService.getByInformation(titulo, isbn, autor);}
+            @RequestParam(required = false) String autor,
+            @RequestParam(required = false) Integer page,
+            @RequestParam(required = false) Integer pageSize
+    ) {
+        if (page == null || page < 0) {
+            page = 0;
+        }
+        if (pageSize == null) {
+            pageSize = 10;
+        }
+        Pageable pageable = PageRequest.of(page, pageSize);
+
+        return livroService.get(pageable, titulo, isbn, autor);
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<LivroResponseDTO> getById(@PathVariable Long id) {
+        return livroService.getById(id);
+    }
 
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable Long id){
+    public void delete(@PathVariable Long id) {
         livroService.delete(id);
     }
 
     @PatchMapping("/{id}")
-    public ResponseEntity<Livro> put(@PathVariable Long id, @RequestBody LivroPatchDTO dto){return livroService.patch(id, dto);}
+    public ResponseEntity<LivroResponseDTO> patch(@PathVariable Long id, @RequestBody LivroPatchDTO dto) {
+        return livroService.patch(id, dto);
+    }
 }
