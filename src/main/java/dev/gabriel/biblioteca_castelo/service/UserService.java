@@ -75,7 +75,7 @@ public class UserService {
         if(this.thisUserHasEmprestimo(user)){
             throw new IllegalStateException("Não é possivel deletar um usuário com emprestimos ativos");
         }
-        userRepository.delete(user);
+        user.setStatus(UserStatus.desativado);
     }
 
     //PATCH

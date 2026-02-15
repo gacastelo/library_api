@@ -2,8 +2,6 @@ package dev.gabriel.biblioteca_castelo.repository;
 
 import dev.gabriel.biblioteca_castelo.model.emprestimo.Emprestimo;
 import dev.gabriel.biblioteca_castelo.model.emprestimo.EmprestimoStatus;
-import dev.gabriel.biblioteca_castelo.model.emprestimo.dto.EmprestimoResponseDTO;
-import dev.gabriel.biblioteca_castelo.model.livro.Livro;
 import dev.gabriel.biblioteca_castelo.model.user.User;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

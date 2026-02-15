@@ -1,6 +1,5 @@
 package dev.gabriel.biblioteca_castelo.config;
 
-import dev.gabriel.biblioteca_castelo.model.emprestimo.EmprestimoStatus;
 import dev.gabriel.biblioteca_castelo.model.user.User;
 import dev.gabriel.biblioteca_castelo.model.user.UserRole;
 import dev.gabriel.biblioteca_castelo.model.user.UserStatus;
@@ -17,8 +16,7 @@ public class DataInitializer {
     @Bean
     CommandLineRunner initUsers(
             UserRepository userRepository,
-            PasswordEncoder passwordEncoder,
-            EmprestimoRepository emprestimoRepository
+            PasswordEncoder passwordEncoder
     ) {
         return args -> {
 
