@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface ExemplarRepository extends JpaRepository<Exemplar, Long> {
     int countByLivroId(Long livroId);
@@ -20,5 +21,5 @@ public interface ExemplarRepository extends JpaRepository<Exemplar, Long> {
 
     Page<Exemplar> findExemplarsByStatus(ExemplarStatus status, Pageable pageable);
 
-    Exemplar findFirstByLivroAndStatus(Livro livro, ExemplarStatus status);
+    Optional<Exemplar> findFirstByLivroAndStatus(Livro livro, ExemplarStatus status);
 }

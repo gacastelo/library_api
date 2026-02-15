@@ -1,6 +1,5 @@
 package dev.gabriel.biblioteca_castelo.controller;
 
-import dev.gabriel.biblioteca_castelo.model.emprestimo.Emprestimo;
 import dev.gabriel.biblioteca_castelo.model.emprestimo.dto.EmprestimoCreateDTO;
 import dev.gabriel.biblioteca_castelo.model.emprestimo.dto.EmprestimoDevolucaoDTO;
 import dev.gabriel.biblioteca_castelo.model.emprestimo.EmprestimoStatus;
@@ -10,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -21,11 +21,13 @@ public class EmprestimoController {
         this.emprestimoServive = emprestimoServive;
     }
 
+    @PreAuthorize("hasRole('ROLE_BIBLIOTECARIO')")
     @PostMapping
     public ResponseEntity<EmprestimoResponseDTO> post(@RequestBody EmprestimoCreateDTO dto){
         return emprestimoServive.create(dto);
     }
 
+    @PreAuthorize("hasRole('ROLE_BIBLIOTECARIO')")
     @PostMapping("/{id}/devolucao")
     public void devolver(@PathVariable Long id, @RequestBody EmprestimoDevolucaoDTO dto){
         emprestimoServive.devolver(id, dto);

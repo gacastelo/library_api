@@ -1,7 +1,6 @@
 package dev.gabriel.biblioteca_castelo.controller;
 
 
-import dev.gabriel.biblioteca_castelo.model.livro.Livro;
 import dev.gabriel.biblioteca_castelo.model.livro.dto.LivroCreateDTO;
 import dev.gabriel.biblioteca_castelo.model.livro.dto.LivroPatchDTO;
 import dev.gabriel.biblioteca_castelo.model.livro.dto.LivroResponseDTO;
@@ -10,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -22,6 +22,7 @@ public class LivroController {
         this.livroService = livroService;
     }
 
+    @PreAuthorize("hasRole('ROLE_BIBLIOTECARIO')")
     @PostMapping
     public ResponseEntity<LivroResponseDTO> create(@RequestBody LivroCreateDTO dto) {
         return livroService.save(dto);
@@ -51,11 +52,13 @@ public class LivroController {
         return livroService.getById(id);
     }
 
+    @PreAuthorize("hasRole('ROLE_BIBLIOTECARIO')")
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) {
         livroService.delete(id);
     }
 
+    @PreAuthorize("hasRole('ROLE_BIBLIOTECARIO')")
     @PatchMapping("/{id}")
     public ResponseEntity<LivroResponseDTO> patch(@PathVariable Long id, @RequestBody LivroPatchDTO dto) {
         return livroService.patch(id, dto);

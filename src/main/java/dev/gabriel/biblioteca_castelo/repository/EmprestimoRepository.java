@@ -32,4 +32,6 @@ public interface EmprestimoRepository extends JpaRepository<Emprestimo, Long> {
             @Param("status") EmprestimoStatus status,
             Pageable pageable
     );
+
+    int countEmprestimoByUserAndStatus(User user, EmprestimoStatus status);
 }

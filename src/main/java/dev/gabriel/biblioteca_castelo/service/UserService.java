@@ -1,32 +1,43 @@
 package dev.gabriel.biblioteca_castelo.service;
 
+import dev.gabriel.biblioteca_castelo.model.emprestimo.EmprestimoStatus;
 import dev.gabriel.biblioteca_castelo.model.user.User;
 import dev.gabriel.biblioteca_castelo.model.user.dto.UserCreateDTO;
 import dev.gabriel.biblioteca_castelo.model.user.dto.UserPatchDTO;
 import dev.gabriel.biblioteca_castelo.model.user.UserRole;
 import dev.gabriel.biblioteca_castelo.model.user.UserStatus;
 import dev.gabriel.biblioteca_castelo.model.user.dto.UserResponseDTO;
+import dev.gabriel.biblioteca_castelo.repository.EmprestimoRepository;
 import dev.gabriel.biblioteca_castelo.repository.UserRepository;
+import dev.gabriel.biblioteca_castelo.utils.Helper;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.SneakyThrows;
 import org.jspecify.annotations.NonNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class UserService {
     private final UserRepository userRepository;
-
-    public UserService(UserRepository userRepository) {this.userRepository = userRepository;}
+    private final PasswordEncoder passwordEncoder;
+    private final EmprestimoRepository emprestimoRepository;
+    public UserService(UserRepository userRepository, PasswordEncoder passwordEncoder, EmprestimoRepository emprestimoRepository) {
+        this.userRepository = userRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.emprestimoRepository = emprestimoRepository;
+    }
 
     //POST
     @Transactional
     public ResponseEntity<UserResponseDTO> create(@NonNull UserCreateDTO dto) {
         if (dto.isvalid()) {
             User user = new User(dto);
+            user.setPassword(passwordEncoder.encode(user.getPassword()));
             User saved_user = userRepository.save(user);
             return ResponseEntity.ok(new UserResponseDTO(saved_user));
         } else return ResponseEntity.badRequest().build();
@@ -55,12 +66,14 @@ public class UserService {
     @Transactional
     public void delete(Long id){
         User user = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado"));
-        //emprestimoService.thisUserHasEmprestimo(user)
-        if(false ){
-            throw new IllegalStateException("Não é possivel deletar um usuário com emprestimos ativos");
+        if(user.getRole() != UserRole.BIBLIOTECARIO && !id.equals(user.getId())){
+            throw new IllegalStateException("Não é possivel deletar outro usuário");
         }
         if(user.getRole() == UserRole.BIBLIOTECARIO && userRepository.countByRole(UserRole.BIBLIOTECARIO) <= 1){
             throw new IllegalStateException("Não é possivel deletar um bibliotecario quando existe apenas um");
+        }
+        if(this.thisUserHasEmprestimo(user)){
+            throw new IllegalStateException("Não é possivel deletar um usuário com emprestimos ativos");
         }
         userRepository.delete(user);
     }
@@ -85,13 +98,16 @@ public class UserService {
         }
 
         if (dto.getRole() != null) {
-            // TODO IMPLEMENTAR AUTENTICAÇÃO DEPOIS
-//            if (!Helper.isBibliotecario()) {
-//                throw new AccessDeniedException("Somente bibliotecários podem alterar roles");
-//            }
+            if (!Helper.isBibliotecario()) {
+                throw new AccessDeniedException("Somente bibliotecários podem alterar roles");
+            }
             user.setRole(dto.getRole());
         }
         return ResponseEntity.ok(new UserResponseDTO(user));
+    }
+
+    public boolean thisUserHasEmprestimo(User user){
+        return emprestimoRepository.countEmprestimoByUserAndStatus(user, EmprestimoStatus.ATIVO) > 0;
     }
 
 }

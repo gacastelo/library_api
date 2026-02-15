@@ -38,7 +38,9 @@ public class EmprestimoService {
         User user = userService.getById(dto.getUserId());
         Exemplar exemplar = exemplarService.emprestar(dto.getLivroId());
 
-        // colocar lógica de negócio aqui,
+        if(emprestimoRepository.countEmprestimoByUserAndStatus(user, EmprestimoStatus.ATIVO) >= Config.maximoEmprestimos){
+            throw new IllegalStateException("Limite de emprestimo atingido pelo usuário");
+        }
 
         Emprestimo emprestimo = new Emprestimo(user, exemplar, dto.getDataPrevista());
         emprestimoRepository.save(emprestimo);

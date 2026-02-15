@@ -73,7 +73,8 @@ public class ExemplarService {
 
     public Exemplar emprestar(Long livroId) {
         Livro livro = livroRepository.findById(livroId).orElseThrow(() -> new EntityNotFoundException("Livro não encontrado"));
-        Exemplar exemplar = exemplarRepository.findFirstByLivroAndStatus(livro, ExemplarStatus.disponivel);
+        Exemplar exemplar = exemplarRepository.findFirstByLivroAndStatus(livro, ExemplarStatus.disponivel)
+                .orElseThrow(() -> new EntityNotFoundException("Nenhum exemplar disponível"));
         exemplar.setStatus(ExemplarStatus.emprestado);
         return exemplar;
     }

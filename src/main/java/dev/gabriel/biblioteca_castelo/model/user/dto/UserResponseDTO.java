@@ -1,15 +1,10 @@
 package dev.gabriel.biblioteca_castelo.model.user.dto;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import dev.gabriel.biblioteca_castelo.model.user.User;
 import dev.gabriel.biblioteca_castelo.model.user.UserRole;
 import dev.gabriel.biblioteca_castelo.model.user.UserStatus;
-import jakarta.persistence.Column;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
 import lombok.Getter;
-import org.hibernate.annotations.CreationTimestamp;
-import org.hibernate.annotations.UpdateTimestamp;
+import org.jspecify.annotations.NonNull;
 
 import java.time.LocalDateTime;
 
@@ -35,11 +30,12 @@ public class UserResponseDTO {
         this.dataCriacao = dataCriacao;
         this.dataAtualizacao = dataAtualizacao;
     }
-    public UserResponseDTO(User user) {
+
+    public UserResponseDTO(@NonNull User user) {
         this.id = user.getId();
         this.nome = user.getNome();
         this.email = user.getEmail();
-        this.is_validated = user.is_validated();
+        this.is_validated = user.isValidated();
         this.role = user.getRole();
         this.status = user.getStatus();
         this.dataCriacao = user.getDataCriacao();

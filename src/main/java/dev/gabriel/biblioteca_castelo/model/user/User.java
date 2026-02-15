@@ -1,6 +1,7 @@
 package dev.gabriel.biblioteca_castelo.model.user;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
+import dev.gabriel.biblioteca_castelo.config.SecurityConfig;
 import dev.gabriel.biblioteca_castelo.model.user.dto.UserCreateDTO;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -8,6 +9,7 @@ import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 import org.jspecify.annotations.NonNull;
+import org.springframework.security.crypto.password.PasswordEncoder;
 
 import java.time.LocalDateTime;
 
@@ -25,7 +27,7 @@ public class User {
     @Column(unique = true)
     String email;
 
-    boolean is_validated;
+    boolean isValidated;
 
     @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
     String password;

@@ -1,6 +1,5 @@
 package dev.gabriel.biblioteca_castelo.controller;
 
-import dev.gabriel.biblioteca_castelo.model.exemplar.Exemplar;
 import dev.gabriel.biblioteca_castelo.model.exemplar.dto.ExemplarCreateDTO;
 import dev.gabriel.biblioteca_castelo.model.exemplar.dto.ExemplarPatchDTO;
 import dev.gabriel.biblioteca_castelo.model.emprestimo.ExemplarStatus;
