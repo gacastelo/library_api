@@ -11,7 +11,6 @@ import dev.gabriel.biblioteca_castelo.repository.EmprestimoRepository;
 import dev.gabriel.biblioteca_castelo.repository.UserRepository;
 import dev.gabriel.biblioteca_castelo.utils.Helper;
 import jakarta.persistence.EntityNotFoundException;
-import lombok.SneakyThrows;
 import org.jspecify.annotations.NonNull;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

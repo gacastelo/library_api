@@ -17,14 +17,8 @@ public class InvalidatedToken {
 
     private Date expiration;
 
-    int usagesCount;
-
     public InvalidatedToken(String jti, Date expiration) {
         this.tokenId = jti;
         this.expiration = expiration;
-    }
-
-    public void increaseUsages(){
-        this.usagesCount++;
     }
 }
