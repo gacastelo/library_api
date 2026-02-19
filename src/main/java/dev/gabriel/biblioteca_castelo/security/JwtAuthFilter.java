@@ -1,5 +1,6 @@
 package dev.gabriel.biblioteca_castelo.security;
 
+import dev.gabriel.biblioteca_castelo.repository.InvalidatedTokenRepository;
 import dev.gabriel.biblioteca_castelo.service.JwtService;
 import io.jsonwebtoken.io.IOException;
 import jakarta.servlet.FilterChain;
@@ -19,11 +20,13 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
+    private final InvalidatedTokenRepository invalidatedTokenRepository;
 
     public JwtAuthFilter(JwtService jwtService,
-                         UserDetailsService userDetailsService) {
+                         UserDetailsService userDetailsService, InvalidatedTokenRepository invalidatedTokenRepository) {
         this.jwtService = jwtService;
         this.userDetailsService = userDetailsService;
+        this.invalidatedTokenRepository = invalidatedTokenRepository;
     }
 
     @Override
@@ -38,25 +41,37 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
             return;
         }
-
         String token = authHeader.substring(7);
-        String username = jwtService.extractUsername(token);
+        try {
 
-        if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+            String tokenId = jwtService.extractTokenId(token);
 
-            UserDetails user = userDetailsService.loadUserByUsername(username);
-
-            if (jwtService.isTokenValid(token, user)) {
-
-                UsernamePasswordAuthenticationToken authToken =
-                        new UsernamePasswordAuthenticationToken(
-                                user,
-                                null,
-                                user.getAuthorities()
-                        );
-
-                SecurityContextHolder.getContext().setAuthentication(authToken);
+            if (invalidatedTokenRepository.existsById(tokenId)) {
+                throw new RuntimeException("Token invalidado");
             }
+
+            String username = jwtService.extractUsername(token);
+
+            if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+
+                UserDetails user = userDetailsService.loadUserByUsername(username);
+
+                if (jwtService.isTokenValid(token, user)) {
+
+                    UsernamePasswordAuthenticationToken authToken =
+                            new UsernamePasswordAuthenticationToken(
+                                    user,
+                                    null,
+                                    user.getAuthorities()
+                            );
+
+                    SecurityContextHolder.getContext().setAuthentication(authToken);
+                }
+
+            }
+        } catch (Exception e) {
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+            return;
         }
 
         filterChain.doFilter(request, response);

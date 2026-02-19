@@ -9,6 +9,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -22,6 +23,7 @@ public class ExemplarController {
         this.exemplarService = exemplarService;
     }
 
+    @PreAuthorize("hasRole('ROLE_BIBLIOTECARIO')")
     @PostMapping
     public ResponseEntity<List<ExemplarResponseDTO>> create(@RequestBody ExemplarCreateDTO dto) {
         return exemplarService.create(dto);
@@ -46,9 +48,11 @@ public class ExemplarController {
     @GetMapping("/{id}")
     public ResponseEntity<ExemplarResponseDTO> getById(@PathVariable Long id){return exemplarService.getById(id);}
 
+    @PreAuthorize("hasRole('ROLE_BIBLIOTECARIO')")
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id){exemplarService.deleteById(id);}
 
+    @PreAuthorize("hasRole('ROLE_BIBLIOTECARIO')")
     @PatchMapping("/{id}")
     public ResponseEntity<ExemplarResponseDTO> patch(@PathVariable Long id, @RequestBody ExemplarPatchDTO dto) {
         return exemplarService.patch(id, dto);

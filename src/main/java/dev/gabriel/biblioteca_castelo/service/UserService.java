@@ -79,7 +79,6 @@ public class UserService {
     }
 
     //PATCH
-    @SneakyThrows
     @Transactional
     public ResponseEntity<UserResponseDTO> patch(Long id, UserPatchDTO dto) {
         User user = userRepository.findById(id).orElseThrow(() -> new EntityNotFoundException("Usuário não encontrado"));

@@ -1,4 +1,4 @@
-package dev.gabriel.biblioteca_castelo.auth;
+package dev.gabriel.biblioteca_castelo.auth.dto;
 
 import lombok.Getter;
 

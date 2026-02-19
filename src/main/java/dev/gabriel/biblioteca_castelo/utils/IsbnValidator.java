@@ -1,37 +1,60 @@
 package dev.gabriel.biblioteca_castelo.utils;
 
-public class IsbnValidator
-{
-    public static boolean isValidISBN(String isbn)
-    {
-        // length must be 10
-        int n = isbn.length();
-        if (n != 10)
+public class IsbnValidator {
+    public static boolean isValidISBN(String isbn) {
+        if (isbn == null)
             return false;
 
-        // Computing weighted sum
-        // of first 9 digits
+        isbn = isbn.replace("-", "").replace(" ", "");
+
+        if (isbn.length() == 10)
+            return isValidISBN10(isbn);
+        else if (isbn.length() == 13)
+            return isValidISBN13(isbn);
+
+        return false;
+    }
+
+    private static boolean isValidISBN10(String isbn) {
         int sum = 0;
-        for (int i = 0; i < 9; i++)
-        {
-            int digit = isbn.charAt(i) - '0';
-            if (0 > digit || 9 < digit)
+
+        for (int i = 0; i < 9; i++) {
+            char c = isbn.charAt(i);
+            if (!Character.isDigit(c))
                 return false;
-            sum += (digit * (10 - i));
+
+            sum += (c - '0') * (10 - i);
         }
 
-        // Checking last digit.
         char last = isbn.charAt(9);
-        if (last != 'X' && (last < '0' ||
-                last > '9'))
+
+        if (last == 'X')
+            sum += 10;
+        else if (Character.isDigit(last))
+            sum += (last - '0');
+        else
             return false;
 
-        // If last digit is 'X', add 10
-        // to sum, else add its value
-        sum += ((last == 'X') ? 10 : (last - '0'));
+        return sum % 11 == 0;
+    }
 
-        // Return true if weighted sum
-        // of digits is divisible by 11.
-        return (sum % 11 == 0);
+    private static boolean isValidISBN13(String isbn) {
+        int sum = 0;
+
+        for (int i = 0; i < 13; i++) {
+            char c = isbn.charAt(i);
+            if (!Character.isDigit(c))
+                return false;
+
+            int digit = c - '0';
+
+            // Peso alternado 1 e 3
+            if (i % 2 == 0)
+                sum += digit;
+            else
+                sum += digit * 3;
+        }
+
+        return sum % 10 == 0;
     }
 }
